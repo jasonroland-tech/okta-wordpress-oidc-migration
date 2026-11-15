@@ -1,0 +1,7 @@
+# Never commit exports, secrets or unreviewed screenshots
+*.csv
+*.xlsx
+*.pem
+*.cer
+.env
+.DS_Store
