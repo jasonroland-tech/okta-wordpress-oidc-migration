@@ -47,6 +47,17 @@ sequenceDiagram
 
 ---
 
+## Prerequisites
+
+| Need | Details |
+| --- | --- |
+| Okta | Application Administrator or Super Admin to create OIDC apps |
+| WordPress | Admin access on each environment's site |
+| Plugin | miniOrange OAuth/OIDC SSO |
+| Per environment | That site's callback URL for the sign in redirect URI |
+
+---
+
 ## How it works
 
 ### 1. The outage
@@ -71,6 +82,14 @@ The plugin's wizard filled in the **default custom authorization server** endpoi
 ### 4. Fix the endpoints and verify the ID token
 Pointed every endpoint at the **org** authorization server (`/oauth2/v1/...`). The test then succeeded, and the ID token's `amr` claim showed `mfa`, `pwd` and `hwk`, proof the sign in went through MFA.
 
+```text
+Wrong (custom server, not enabled):  https://<org>.okta.com/oauth2/default/v1/authorize
+Right (org server):                  https://<org>.okta.com/oauth2/v1/authorize
+                                     https://<org>.okta.com/oauth2/v1/token
+                                     https://<org>.okta.com/oauth2/v1/userinfo
+Scopes:                              openid email profile
+```
+
 <img src="screenshots/05-sso-test-success-claims.png" width="850" alt="Successful test showing ID token claims including amr">
 
 ### 5. Fix the second error
@@ -94,6 +113,18 @@ IdP initiated login returned **"No such app found configured."** The app name in
 | MFA | `amr` claim shows `mfa` | ✅ |
 | User mapping | Okta user lands on the matching WordPress account | ✅ |
 | Existing roles | Kept; new users default to Subscriber | ✅ |
+
+---
+
+## Verification checklist
+
+- [x] One Okta OIDC app per environment with its own client secret
+- [x] Every endpoint uses the org authorization server
+- [x] Test sign in succeeds and the ID token's `amr` claim includes `mfa`
+- [x] App name in the login URL matches the plugin exactly
+- [x] `preferred_username` and `email` map users to the right WordPress accounts
+- [x] Existing roles kept; new users default to Subscriber
+- [x] Dev, Stage and Prod all signing in through Okta
 
 ---
 
